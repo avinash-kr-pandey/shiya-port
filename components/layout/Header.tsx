@@ -32,6 +32,7 @@ import {
 
 // Import navLinks from your data.ts file
 import { navLinks } from "../../data";
+
 // Map icons based on label/id
 const getIcon = (label: string) => {
   switch (label.toLowerCase()) {
@@ -110,18 +111,32 @@ const Header = () => {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeLink, setActiveLink] = useState(pathname || "/");
+  const [activeLink, setActiveLink] = useState<string>("/");
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [showMegaMenu, setShowMegaMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Update active link when pathname changes
+  // Initialize active link from pathname
+  const getInitialActiveLink = () => {
+    if (!pathname) return "/";
+
+    // Find matching nav link
+    const matchingLink = enhancedNavLinks.find(
+      (link) =>
+        pathname === link.path ||
+        (pathname.startsWith(link.path) && link.path !== "/")
+    );
+
+    return matchingLink ? matchingLink.path : "/";
+  };
+
+  // Initialize active link on mount and when pathname changes
   useEffect(() => {
-    if (pathname) {
-      setActiveLink(pathname);
-    }
+    const newActiveLink = getInitialActiveLink();
+    setActiveLink(newActiveLink);
   }, [pathname]);
 
+  // Handle scroll effects
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 80);
     window.addEventListener("scroll", onScroll);
@@ -151,6 +166,13 @@ const Header = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Handle link click
+  const handleLinkClick = (path: string) => {
+    setActiveLink(path);
+    setIsMenuOpen(false);
+    setShowMegaMenu(false);
+  };
+
   // Desktop navigation: Show 5 primary items, rest in dropdown
   const primaryItems = enhancedNavLinks.slice(0, 5);
   const dropdownItems = enhancedNavLinks.slice(5);
@@ -174,7 +196,11 @@ const Header = () => {
           >
             <div className="relative">
               <div className="absolute -inset-3 bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-500 rounded-2xl blur opacity-0 group-hover:opacity-50 transition duration-500"></div>
-              <Link href="/" className="relative flex items-center gap-2">
+              <Link
+                href="/"
+                className="relative flex items-center gap-2"
+                onClick={() => handleLinkClick("/")}
+              >
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 p-0.5 shadow-lg">
                   <div className="w-full h-full rounded-xl bg-white dark:bg-gray-900 flex items-center justify-center shadow-inner">
                     <Image
@@ -214,7 +240,7 @@ const Header = () => {
                 >
                   <Link
                     href={item.path}
-                    onClick={() => setActiveLink(item.path)}
+                    onClick={() => handleLinkClick(item.path)}
                     className={`relative px-3 py-2 rounded-xl font-medium transition-all duration-200 group min-w-[70px] flex flex-col items-center ${
                       activeLink === item.path
                         ? "text-white"
@@ -316,10 +342,7 @@ const Header = () => {
                             <Link
                               key={item.id}
                               href={item.path}
-                              onClick={() => {
-                                setActiveLink(item.path);
-                                setShowMegaMenu(false);
-                              }}
+                              onClick={() => handleLinkClick(item.path)}
                               className={`flex items-center gap-2 p-3 rounded-xl transition-all duration-200 hover:scale-[1.02] ${
                                 activeLink === item.path
                                   ? `bg-gradient-to-r ${item.color} text-white shadow-lg`
@@ -348,7 +371,7 @@ const Header = () => {
                         <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
                           <Link
                             href="/contact"
-                            onClick={() => setShowMegaMenu(false)}
+                            onClick={() => handleLinkClick("/contact")}
                             className="w-full px-4 py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300 flex items-center justify-center gap-2"
                           >
                             <FiMail className="w-4 h-4" />
@@ -372,6 +395,7 @@ const Header = () => {
           >
             <Link
               href="/contact"
+              onClick={() => handleLinkClick("/contact")}
               className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-xl hover:shadow-xl hover:shadow-purple-500/30 transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2 group"
             >
               <FiMail className="w-4 h-4 group-hover:scale-110 transition-transform" />
@@ -441,10 +465,7 @@ const Header = () => {
                     >
                       <Link
                         href={item.path}
-                        onClick={() => {
-                          setActiveLink(item.path);
-                          setIsMenuOpen(false);
-                        }}
+                        onClick={() => handleLinkClick(item.path)}
                         className={`flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-200 ${
                           activeLink === item.path
                             ? `bg-gradient-to-r ${item.color} text-white shadow-lg`
@@ -479,7 +500,7 @@ const Header = () => {
                 >
                   <Link
                     href="/contact"
-                    onClick={() => setIsMenuOpen(false)}
+                    onClick={() => handleLinkClick("/contact")}
                     className="block w-full px-6 py-3.5 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300 active:scale-95 text-center"
                   >
                     Contact Me

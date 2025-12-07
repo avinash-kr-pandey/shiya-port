@@ -19,11 +19,41 @@ import {
 } from "react-icons/fa";
 import { BsCheckCircleFill } from "react-icons/bs";
 
+interface Certificate {
+  id: number;
+  title: string;
+  issuer: string;
+  date: string;
+  category: string;
+  level: string;
+  duration: string;
+  skills: string[];
+  verification: string;
+  image: string;
+  downloadUrl: string;
+  description: string;
+  impact: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+  count: number;
+}
+
+interface Stat {
+  label: string;
+  value: string | number;
+  color: string;
+}
+
 const Certificates = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedCertificate, setSelectedCertificate] = useState(null);
+  const [selectedCertificate, setSelectedCertificate] =
+    useState<Certificate | null>(null);
 
-  const certificates = [
+  const certificates: Certificate[] = [
     {
       id: 1,
       title: "e-SOP Master Trainer",
@@ -182,7 +212,7 @@ const Certificates = () => {
     },
   ];
 
-  const categories = [
+  const categories: Category[] = [
     {
       id: "all",
       name: "All Certificates",
@@ -232,7 +262,7 @@ const Certificates = () => {
       ? certificates
       : certificates.filter((cert) => cert.category === selectedCategory);
 
-  const stats = [
+  const stats: Stat[] = [
     {
       label: "Total Certificates",
       value: certificates.length,
