@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+
+
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,15 +24,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <Header />
+        <main className="min-h-screen pt-16">
+          {" "}
+          {/* pt-20 se top padding milega, adjust kare header height ke hisab se */}
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );
